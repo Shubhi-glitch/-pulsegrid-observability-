@@ -15,7 +15,7 @@ const incidentSchema = new mongoose.Schema({
   },
   status: {
     type: String,
-    default: "open", // "open" ya "resolved"
+    default: "open", // "open" or "resolved"
   },
   createdAt: {
     type: Date,

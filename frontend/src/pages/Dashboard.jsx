@@ -1,13 +1,12 @@
 import { useSocket } from "../hooks/useSocket";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { useState, useEffect } from "react";
 import ServiceGraph3D from "../components/ServiceGraph3D";
 import CPUChart from "../components/CPUChart";
 import UptimeBar from "../components/UptimeBar";
 
 function ServiceCard({ metric, index }) {
-  const isAlert = metric.cpu > 80;
+  const isAlert = metric.cpu > (metric.threshold ?? 80);
   const isWarn = metric.cpu > 60;
   const cpuColor = isAlert ? "#ef4444" : isWarn ? "#f59e0b" : "#8b5cf6";
   const cpuGradient = isAlert
@@ -77,24 +76,13 @@ function ServiceCard({ metric, index }) {
 }
 
 export default function Dashboard() {
-  const { metrics, incidents, uptimeData } = useSocket();
-  const [metricsHistory, setMetricsHistory] = useState({});
+  const { metrics, history: metricsHistory, incidents, uptimeData } = useSocket();
 
   const activeAlerts = incidents.filter(i => i.status === "open").length;
   const metricValues = Object.values(metrics);
   const avgCpu = metricValues.length > 0
     ? Math.round(metricValues.reduce((a, b) => a + b.cpu, 0) / metricValues.length)
     : 0;
-
-  // Track history for chart
-  useEffect(() => {
-    Object.values(metrics).forEach(metric => {
-      setMetricsHistory(prev => ({
-        ...prev,
-        [metric.service]: [...(prev[metric.service] || []).slice(-30), metric.cpu],
-      }));
-    });
-  }, [metrics]);
 
   return (
     <main style={{ maxWidth: "1280px", margin: "0 auto", padding: "80px 48px" }}>
@@ -107,7 +95,7 @@ export default function Dashboard() {
             <h1 className="gradient-text" style={{ fontSize: "80px", fontWeight: 900, letterSpacing: "-0.03em", lineHeight: 0.9, marginBottom: "20px" }}>
               Live<br/>Dashboard
             </h1>
-            <p style={{ color: "#6b7280", fontSize: "16px" }}>Distributed system health — updated every 2s</p>
+            <p style={{ color: "#6b7280", fontSize: "16px" }}>Distributed system health — updated live</p>
           </div>
 
           {activeAlerts > 0 && (
@@ -145,7 +133,7 @@ export default function Dashboard() {
             <div style={{ flex: 1, height: "1px", background: "rgba(255,255,255,0.04)" }}/>
           </div>
           <div className="glass" style={{ borderRadius: "24px", padding: "32px" }}>
-            <CPUChart metricsHistory={metricsHistory} />
+            <CPUChart metricsHistory={metricsHistory} threshold={Object.values(metrics)[0]?.threshold} />
           </div>
         </motion.section>
       )}

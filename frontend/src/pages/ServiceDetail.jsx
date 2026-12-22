@@ -12,21 +12,21 @@ export default function ServiceDetail() {
   const [liveHistory, setLiveHistory] = useState([]);
 
   useEffect(() => {
-    // DB se history load karo
+    // Start from the saved history
     if (stats?.recentMetrics) {
       setLiveHistory(stats.recentMetrics.map(m => m.cpu));
     }
   }, [stats]);
 
   useEffect(() => {
-    // Live updates add karo
+    // Append each live sample
     if (metric) {
       setLiveHistory(prev => [...prev.slice(-29), metric.cpu]);
     }
-  }, [metric?.cpu]);
+  }, [metric]);
 
   const serviceIncidents = incidents.filter(i => i.service === name);
-  const isAlert = metric?.cpu > 80;
+  const isAlert = metric?.cpu > (metric?.threshold ?? 80);
 
   if (!metric && loading) return (
     <div style={{ display: "flex", alignItems: "center", justifyContent: "center", minHeight: "60vh" }}>
@@ -122,7 +122,7 @@ export default function ServiceDetail() {
                       borderRadius: "3px",
                       transformOrigin: "bottom",
                       height: `${val}%`,
-                      background: val > 80
+                      background: val > (metric?.threshold ?? 80)
                         ? "linear-gradient(to top, #ef4444, #f97316)"
                         : val > 60
                           ? "linear-gradient(to top, #f59e0b, #fbbf24)"

@@ -1,4 +1,4 @@
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
+export const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
 
 export async function loginUser(email, password) {
   const res = await fetch(`${API_URL}/api/auth/login`, {
@@ -35,3 +35,16 @@ export function clearToken() {
   localStorage.removeItem("pg_token");
   localStorage.removeItem("pg_auth");
 }
+
+async function settingsRequest(options) {
+  const res = await fetch(`${API_URL}/api/settings`, {
+    ...options,
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${getToken()}` },
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.message || "Settings request failed");
+  return data;
+}
+
+export const getSettings = () => settingsRequest();
+export const saveSettings = (settings) => settingsRequest({ method: "PUT", body: JSON.stringify(settings) });

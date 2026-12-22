@@ -1,11 +1,19 @@
-import { useEffect, useState, useRef } from "react";
+import { createContext, useContext, useEffect, useState, useRef } from "react";
 import { io } from "socket.io-client";
 import toast from "react-hot-toast";
 
-const API_URL = "http://localhost:5000";
+import { API_URL } from "../utils/api";
 
-export function useSocket() {
+const HISTORY_LENGTH = 30;
+const SocketContext = createContext(null);
+
+/** Live data for the current page. Must be used inside <SocketProvider>. */
+export const useSocket = () => useContext(SocketContext);
+
+/** Keeps one socket connection open for the whole signed-in app. */
+export function SocketProvider({ children }) {
   const [metrics, setMetrics] = useState({});
+  const [history, setHistory] = useState({});
   const [incidents, setIncidents] = useState([]);
   const [connected, setConnected] = useState(false);
   const [error, setError] = useState(null);
@@ -79,7 +87,11 @@ export function useSocket() {
         ...prev,
         [data.service]: data,
       }));
-      updateUptime(data.service, data.cpu <= 80);
+      setHistory((prev) => ({
+        ...prev,
+        [data.service]: [...(prev[data.service] || []), data.cpu].slice(-HISTORY_LENGTH),
+      }));
+      updateUptime(data.service, data.cpu <= data.threshold);
     });
 
     socket.on("incident-alert", (incident) => {
@@ -189,5 +201,9 @@ export function useSocket() {
     }
   }
 
-  return { metrics, incidents, connected, error, uptimeData };
+  return (
+    <SocketContext.Provider value={{ metrics, history, incidents, connected, error, uptimeData }}>
+      {children}
+    </SocketContext.Provider>
+  );
 }

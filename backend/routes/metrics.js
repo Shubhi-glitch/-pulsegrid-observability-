@@ -2,16 +2,17 @@ const express = require("express");
 const Metric = require("../models/Metric");
 const Incident = require("../models/Incident");
 const authMiddleware = require("../middleware/auth");
+const { SERVICES } = require("../monitor");
 
 const router = express.Router();
 
-// Sab routes protected hain
+// Every route here needs a valid token
 router.use(authMiddleware);
 
-// Recent metrics (last 100 per service)
+// Recent metrics (last 30 per service)
 router.get("/recent", async (req, res) => {
   try {
-    const services = ["Service A", "Service B", "Service C"];
+    const services = SERVICES.map((s) => s.name);
     const result = {};
     
     for (const service of services) {
@@ -30,7 +31,7 @@ router.get("/recent", async (req, res) => {
 // Latest metric per service
 router.get("/latest", async (req, res) => {
   try {
-    const services = ["Service A", "Service B", "Service C"];
+    const services = SERVICES.map((s) => s.name);
     const result = {};
     
     for (const service of services) {

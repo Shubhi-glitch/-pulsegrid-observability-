@@ -1,10 +1,10 @@
 const mongoose = require("mongoose");
 
-// Yeh blueprint hai — define kar rahe hain ki ek "metric" mein kya-kya hoga
+// One CPU sample for one service
 const metricSchema = new mongoose.Schema({
   service: {
     type: String,
-    required: true, // yeh field hona zaroori hai, bina iske save nahi hoga
+    required: true,
   },
   cpu: {
     type: Number,
@@ -12,11 +12,11 @@ const metricSchema = new mongoose.Schema({
   },
   timestamp: {
     type: Date,
-    default: Date.now, // agar timestamp na diya jaye, automatically current time use hoga
+    default: Date.now,
   },
 });
 
-// Iss schema se ek "Model" banaya — yahi cheez hum use karenge data save/fetch karne ke liye
+
 const Metric = mongoose.model("Metric", metricSchema);
 
 module.exports = Metric;

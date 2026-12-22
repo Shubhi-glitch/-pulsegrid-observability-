@@ -23,7 +23,7 @@ const CustomTooltip = ({ active, payload, label }) => {
   return null;
 };
 
-export default function CPUChart({ metricsHistory }) {
+export default function CPUChart({ metricsHistory, threshold = 80 }) {
   const services = Object.keys(metricsHistory);
   
   const colors = {
@@ -35,13 +35,14 @@ export default function CPUChart({ metricsHistory }) {
   // Combine all data into chart format
   const maxLen = Math.max(...services.map(s => metricsHistory[s]?.length || 0));
   const chartData = Array.from({ length: maxLen }, (_, i) => {
-    const point = { time: `${maxLen - i}s ago` };
+    const samplesAgo = maxLen - 1 - i;
+    const point = { time: samplesAgo ? `-${samplesAgo}` : "now" };
     services.forEach(service => {
       const history = metricsHistory[service] || [];
       point[service] = history[i] ?? null;
     });
     return point;
-  }).reverse();
+  });
 
   if (chartData.length === 0) {
     return (
@@ -84,10 +85,10 @@ export default function CPUChart({ metricsHistory }) {
           />
           <Tooltip content={<CustomTooltip />} />
           <ReferenceLine
-            y={80}
+            y={threshold}
             stroke="rgba(239,68,68,0.3)"
             strokeDasharray="4 4"
-            label={{ value: "80% threshold", fill: "rgba(239,68,68,0.4)", fontSize: 9, fontFamily: "monospace" }}
+            label={{ value: `${threshold}% threshold`, fill: "rgba(239,68,68,0.4)", fontSize: 9, fontFamily: "monospace" }}
           />
           {services.map(service => (
             <Line

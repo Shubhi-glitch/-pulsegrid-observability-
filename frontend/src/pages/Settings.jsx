@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
+import { getSettings, saveSettings } from "../utils/api";
 
 const stack = [
-  { key: "Frontend", value: "React 18 + Vite 8" },
+  { key: "Frontend", value: "React 19 + Vite 8" },
   { key: "Styling", value: "Tailwind CSS v4" },
   { key: "3D Engine", value: "Three.js + React Three Fiber" },
   { key: "Real-time", value: "Socket.io (WebSocket)" },
@@ -16,9 +17,26 @@ export default function Settings() {
   const [pollInterval, setPollInterval] = useState(2);
   const [saved, setSaved] = useState(false);
 
-  const handleSave = () => {
-    setSaved(true);
-    setTimeout(() => setSaved(false), 2500);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    getSettings()
+      .then((current) => {
+        setThreshold(current.threshold);
+        setPollInterval(current.intervalSeconds);
+      })
+      .catch((err) => setError(err.message));
+  }, []);
+
+  const handleSave = async () => {
+    setError("");
+    try {
+      await saveSettings({ threshold, intervalSeconds: pollInterval });
+      setSaved(true);
+      setTimeout(() => setSaved(false), 2500);
+    } catch (err) {
+      setError(err.message);
+    }
   };
 
   return (
@@ -132,6 +150,7 @@ export default function Settings() {
           >
             {saved ? "✓ Configuration Saved" : "Save Configuration"}
           </motion.button>
+          {error && <p role="alert" style={{ color: "#f87171", fontSize: "13px", marginTop: "14px" }}>{error}</p>}
         </div>
 
         {/* Tech Stack Card */}
@@ -168,7 +187,7 @@ export default function Settings() {
 
           <div style={{ marginTop: "32px", paddingTop: "32px", borderTop: "1px solid rgba(255,255,255,0.04)", textAlign: "center" }}>
             <p style={{ fontSize: "11px", fontFamily: "monospace", color: "#374151" }}>
-              PulseGrid v1.0.0 — Built for FAANG-level portfolio
+              PulseGrid v1.1.0
             </p>
           </div>
         </div>

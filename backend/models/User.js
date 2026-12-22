@@ -1,3 +1,4 @@
+const bcrypt = require("bcryptjs");
 const mongoose = require("mongoose");
 
 const userSchema = new mongoose.Schema({
@@ -7,9 +8,17 @@ const userSchema = new mongoose.Schema({
   createdAt: { type: Date, default: Date.now },
 });
 
-userSchema.methods.comparePassword = async function (candidatePassword) {
-  const bcrypt = require("bcryptjs");
-  return await bcrypt.compare(candidatePassword, this.password);
+// Passwords are only ever stored as bcrypt hashes.
+userSchema.methods.hashPassword = async function () {
+  if (this.isModified("password")) this.password = await bcrypt.hash(this.password, 10);
+};
+
+userSchema.pre("save", async function () {
+  await this.hashPassword();
+});
+
+userSchema.methods.comparePassword = function (candidate) {
+  return bcrypt.compare(candidate, this.password);
 };
 
 module.exports = mongoose.model("User", userSchema);
