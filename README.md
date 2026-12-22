@@ -10,7 +10,7 @@
 [![Socket.io](https://img.shields.io/badge/Socket.io-black?style=flat&logo=socket.io&badgeColor=010101)](https://socket.io/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=flat&logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
 [![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![tests](https://github.com/Shubhi-glitch/pulsegrid/actions/workflows/tests.yml/badge.svg)](https://github.com/Shubhi-glitch/pulsegrid/actions/workflows/tests.yml)
+[![tests](https://github.com/Shubhi-glitch/-pulsegrid-observability-/actions/workflows/tests.yml/badge.svg)](https://github.com/Shubhi-glitch/-pulsegrid-observability-/actions/workflows/tests.yml)
 
 PulseGrid streams CPU metrics from three simulated services over WebSockets, shows them on live charts and an interactive 3D graph, and opens or resolves incidents as they cross an alert threshold.
 
@@ -119,7 +119,7 @@ pulsegrid/
 
 ### 1. Clone the repository
 ```bash
-git clone https://github.com/Shubhi-glitch/pulsegrid.git
+git clone https://github.com/Shubhi-glitch/-pulsegrid-observability-.git ./pulsegrid
 cd pulsegrid
 ```
 
