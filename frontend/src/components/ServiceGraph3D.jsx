@@ -39,10 +39,10 @@ function ServiceSphere({ position, name, cpu, isAlert }) {
           </mesh>
         )}
 
-        <Text position={[0, -1.3, 0]} fontSize={0.25} color="white" anchorX="center" anchorY="middle">
+        <Text font="/fonts/inter-500.woff" position={[0, -1.3, 0]} fontSize={0.25} color="white" anchorX="center" anchorY="middle">
           {name}
         </Text>
-        <Text position={[0, -1.7, 0]} fontSize={0.2} color={isAlert ? "#f87171" : "#86efac"} anchorX="center" anchorY="middle">
+        <Text font="/fonts/inter-500.woff" position={[0, -1.7, 0]} fontSize={0.2} color={isAlert ? "#f87171" : "#86efac"} anchorX="center" anchorY="middle">
           {cpu}% CPU
         </Text>
       </group>
@@ -86,7 +86,7 @@ export default function ServiceGraph3D({ metrics }) {
             position={positions[i] || [0, 0, 0]}
             name={metric.service}
             cpu={metric.cpu}
-            isAlert={metric.cpu > 80}
+            isAlert={metric.cpu > (metric.threshold ?? 80)}
           />
         ))}
 

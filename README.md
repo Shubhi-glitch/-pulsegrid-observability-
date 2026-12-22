@@ -9,9 +9,10 @@
 [![MongoDB](https://img.shields.io/badge/MongoDB-47A248?style=flat&logo=mongodb&logoColor=white)](https://www.mongodb.com/)
 [![Socket.io](https://img.shields.io/badge/Socket.io-black?style=flat&logo=socket.io&badgeColor=010101)](https://socket.io/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=flat&logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
-[![License](https://img.shields.io/badge/License-MIT-blue.svg)](#license)
+[![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![tests](https://github.com/Shubhi-glitch/pulsegrid/actions/workflows/tests.yml/badge.svg)](https://github.com/Shubhi-glitch/pulsegrid/actions/workflows/tests.yml)
 
-PulseGrid streams live service health metrics — CPU usage, latency, and error rate — over WebSockets, visualizes them on an interactive 3D network graph, and automatically raises incidents when alert thresholds are breached.
+PulseGrid streams CPU metrics from three simulated services over WebSockets, shows them on live charts and an interactive 3D graph, and opens or resolves incidents as they cross an alert threshold.
 
 [Features](#-features) · [Tech Stack](#-tech-stack) · [Architecture](#-architecture) · [Getting Started](#-getting-started) · [Roadmap](#-roadmap)
 
@@ -45,12 +46,13 @@ Modern engineering teams manage hundreds of interdependent microservices — whe
 
 | Feature | Description |
 |---|---|
-| **Live Dashboard** | Real-time service health overview, streamed via WebSockets and refreshed every 2 seconds |
-| **CPU History Charts** | Historical CPU trend lines per service with configurable alert thresholds |
+| **Live Dashboard** | Real-time service health overview, streamed via WebSockets |
+| **CPU History Charts** | Historical CPU trend lines per service with the alert threshold marked |
 | **3D Network Graph** | Interactive, draggable / rotatable / zoomable visualization — node color reflects live health status |
 | **Automated Incident Detection** | Alerts auto-generate when a service crosses a defined threshold, and auto-resolve on recovery |
 | **Incident Timeline** | Full chronological history of alerts and resolutions |
-| **Authentication** | JWT-based login with protected routes and session verification |
+| **Adjustable Rules** | Alert threshold (50–95%) and sampling interval (1–10 s), applied live to every connected dashboard |
+| **Authentication** | JWT login, bcrypt password hashing, protected routes and sockets |
 | **Connection Resilience** | Live WebSocket connection indicator with automatic reconnection handling |
 
 ---
@@ -93,7 +95,11 @@ pulsegrid/
 │   ├── middleware/     # auth middleware
 │   ├── models/         # Incident, Metric, User schemas
 │   ├── routes/         # auth, metrics endpoints
-│   └── server.js
+│   ├── test/           # monitor and API tests
+│   ├── monitor.js      # sampling and alert rules, no database code
+│   ├── store.js        # MongoDB storage for the monitor
+│   ├── app.js          # HTTP API
+│   └── server.js       # startup and sockets
 ├── frontend/
 │   └── src/
 │       ├── components/ # CPUChart, ServiceGraph3D, ParticleBackground, ThemeToggle, UptimeBar
@@ -101,7 +107,6 @@ pulsegrid/
 │       ├── hooks/      # useSocket, useServiceStats
 │       ├── pages/      # Landing, Login, Dashboard, Incidents, Settings, ServiceDetail
 │       └── utils/      # api.js
-└── test-client/        # standalone socket test page
 ```
 
 ---
@@ -109,13 +114,13 @@ pulsegrid/
 ## 🚀 Getting Started
 
 ### Prerequisites
-- Node.js v18+
+- Node.js 20.19 or newer
 - MongoDB (local or [MongoDB Atlas](https://www.mongodb.com/atlas))
 
 ### 1. Clone the repository
 ```bash
-git clone https://github.com/Shubhi-glitch/pulsegrid-observability.git
-cd pulsegrid-observability
+git clone https://github.com/Shubhi-glitch/pulsegrid.git
+cd pulsegrid
 ```
 
 ### 2. Backend setup
@@ -123,25 +128,16 @@ cd pulsegrid-observability
 cd backend
 npm install
 ```
-Create a `.env` file in `backend/`:
-```env
-MONGO_URI=your_mongodb_connection_string
-PORT=5000
-JWT_SECRET=your_jwt_secret
-```
 ```bash
-node server.js
+cp .env.example .env     # then set JWT_SECRET and ADMIN_PASSWORD
+npm start
 ```
+The admin account is created on first start. For a quick local try without a `.env`, sign in with `admin@pulsegrid.io` / `admin123`. In production the server refuses to start until the secrets are set.
 
 ### 3. Frontend setup
 ```bash
 cd ../frontend
 npm install
-```
-Create a `.env` file in `frontend/`:
-```env
-VITE_API_URL=http://localhost:5000
-VITE_SOCKET_URL=http://localhost:5000
 ```
 ```bash
 npm run dev
@@ -151,8 +147,17 @@ The app runs at `http://localhost:5173`.
 
 ---
 
+### Tests
+```bash
+cd backend && npm test
+```
+They cover alert opening and resolving, the adjustable rules, password hashing and access control.
+
+---
+
 ## 🗺 Roadmap
 
+- [ ] Collect metrics from real services in place of the simulator
 - [ ] Deploy backend (Railway) + frontend (Vercel)
 - [ ] Historical analytics / uptime % view
 - [ ] Multi-user team support with role-based access
@@ -171,7 +176,7 @@ This project is licensed under the MIT License.
 ## 👩‍💻 Author
 
 **Shubhi Tiwari**
-Final-year CS Engineering Student, KIIT
+B.Tech Computer Science, KIIT (2026)
 
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-0A66C2?style=flat&logo=linkedin&logoColor=white)](https://linkedin.com/in/shubhi-tiwari-a12028254)
 [![GitHub](https://img.shields.io/badge/GitHub-181717?style=flat&logo=github&logoColor=white)](https://github.com/Shubhi-glitch)

@@ -1,6 +1,6 @@
 import { BrowserRouter, Routes, Route, Link, useLocation, Navigate } from "react-router-dom";
 import { useEffect, useState } from "react";
-import { useSocket } from "./hooks/useSocket";
+import { SocketProvider, useSocket } from "./hooks/useSocket";
 import { motion, AnimatePresence } from "framer-motion";
 import ParticleBackground from "./components/ParticleBackground";
 import { useTheme } from "./context/ThemeContext";
@@ -211,7 +211,9 @@ export default function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/*" element={
           <ProtectedRoute>
-            <AppLayout />
+            <SocketProvider>
+              <AppLayout />
+            </SocketProvider>
           </ProtectedRoute>
         }/>
       </Routes>

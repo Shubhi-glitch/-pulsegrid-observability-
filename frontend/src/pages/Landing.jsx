@@ -13,7 +13,7 @@ const features = [
   {
     icon: "🧠",
     title: "Smart Alert Engine",
-    desc: "Automatic incident creation and resolution with duplicate prevention — exactly like PagerDuty.",
+    desc: "Automatic incident creation and resolution with duplicate prevention.",
     color: "#06b6d4",
   },
   {
@@ -64,7 +64,7 @@ const steps = [
   {
     num: "04",
     title: "Alerts fire automatically",
-    desc: "When CPU exceeds 80%, an incident is created. When it recovers, it auto-resolves. Toast notifications appear in real-time.",
+    desc: "When CPU crosses the threshold you set, an incident is created. When it recovers, it auto-resolves. Toast notifications appear in real-time.",
     color: "#8b5cf6",
   },
 ];
@@ -72,12 +72,12 @@ const steps = [
 const stats = [
   { value: "2s", label: "Update interval", color: "gradient-text-cyan" },
   { value: "3", label: "Services monitored", color: "gradient-text" },
-  { value: "80%", label: "Alert threshold", color: "gradient-text-gold" },
-  { value: "99.9%", label: "Target uptime", color: "gradient-text-cyan" },
+  { value: "80%", label: "Default threshold", color: "gradient-text-gold" },
+  { value: "50–95%", label: "Adjustable range", color: "gradient-text-cyan" },
 ];
 
 const techStack = [
-  { name: "React 18", category: "Frontend" },
+  { name: "React 19", category: "Frontend" },
   { name: "Three.js", category: "3D Engine" },
   { name: "Socket.io", category: "Real-time" },
   { name: "Node.js", category: "Backend" },
